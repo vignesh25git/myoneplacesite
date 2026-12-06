@@ -7,7 +7,7 @@ services:
     restart: always
     environment:
       MYSQL_DATABASE: tracker_db
-      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
     ports:
       - "3307:3306"
     volumes:

@@ -30,7 +30,7 @@ public class TrackerItemController {
 	}
 	
 	@GetMapping("/tracker-items/{id}")
-	public TrackerItem getTrackerItemById(String id) {
+	public TrackerItem getTrackerItemById(@PathVariable String id) {
 		return trackerItemService.getTrackerItemById(id);
 	}
 	
@@ -40,7 +40,7 @@ public class TrackerItemController {
 	}
 	
 	@PostMapping("/tracker-items/{id}")
-	public TrackerItem updateTrackerItem(String id,@RequestBody TrackerItem trackerItem) {
+	public TrackerItem updateTrackerItem(@PathVariable String id,@RequestBody TrackerItem trackerItem) {
 		return trackerItemService.updateTrackerItem(id,trackerItem);}
 
 	@PostMapping("/tracker-items/delete/{id}")
