@@ -238,7 +238,7 @@ export default function App() {
     if (!window.confirm(`Remove "${target.name}" from this page?`)) return;
 
     setError("");
-    fetch(`${API_BASE}/tracker-items/delete/${encodeURIComponent(target.id)}`, {
+    fetch(`${API_BASE}/tracker-items/${encodeURIComponent(target.id)}`, {
       method: "POST",
     })
       .then((res) => {
@@ -294,7 +294,7 @@ export default function App() {
     if (!window.confirm(`Delete the category "${target.name}"?`)) return;
 
     setError("");
-    fetch(`${API_BASE}/categories/${encodeURIComponent(target.id)}/delete`)
+    fetch(`${API_BASE}/categories/${encodeURIComponent(target.id)}`)
       .then((res) => {
         if (!res.ok) throw new Error(`Delete category HTTP ${res.status}`);
         setTabs((prev) => prev.filter((x) => String(x.id) !== String(target.id)));

@@ -3,6 +3,7 @@ package com.trackers.tracker_backend.controller;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,9 +44,9 @@ public class TrackerItemController {
 	public TrackerItem updateTrackerItem(@PathVariable String id,@RequestBody TrackerItem trackerItem) {
 		return trackerItemService.updateTrackerItem(id,trackerItem);}
 
-	@PostMapping("/tracker-items/delete/{id}")
-	public boolean deleteTrackerItem(@PathVariable String id) {
-		return trackerItemService.deleteTrackerItem(id);
+	@DeleteMapping("/tracker-items/{id}")
+	public void deleteTrackerItem(@PathVariable String id) {
+	    trackerItemService.deleteTrackerItem(id);
 	}
 	
 	
