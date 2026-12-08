@@ -18,7 +18,6 @@ public class Category {
 	}
 	
 	public Category() {
-		System.out.println("Category entity created");
 	}
     	
 	@Id

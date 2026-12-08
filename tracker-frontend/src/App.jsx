@@ -1,68 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import { EMOJIS, TAB_EMOJIS, COLORS } from "./constants";
+import { uid, toURL, loadPrefs, savePrefs, getDateEyebrow } from "./utils";
+import * as api from "./api";
 
-const API_BASE = "http://localhost:8081/api";
-const PREFS_KEY = "trackerHub.prefs.v1";
-
-const EMOJIS = [
-  "🩺", "👤", "🧾", "🛒", "🗓️", "💰", "🏋️", "📚", "🏠", "✈️",
-  "🚗", "💊", "📈", "🎯", "✅", "📝", "🍎", "💡", "🔧", "⭐",
-];
-
-const TAB_EMOJIS = [
-  "👪", "👤", "💰", "🏠", "💼", "🩺", "✈️", "📚",
-  "🎯", "🛒", "🚗", "🎓", "❤️", "📁", "⭐", "💡",
-];
-
-const COLORS = [
-  "#1f4e46", "#2f5d9e", "#8a5a2b", "#b4513c",
-  "#7a4e9c", "#c28a1e", "#3b7f8c", "#5c6b73",
-];
-
-function uid() {
-  return Math.random().toString(36).slice(2, 10);
-}
-
-function toURL(p) {
-  const trimmed = (p || "").trim();
-  if (!trimmed) return "";
-  if (/^(https?|file):\/\//i.test(trimmed)) return trimmed;
-  if (/^[a-zA-Z]:[\\/]/.test(trimmed)) {
-    return "file:///" + encodeURI(trimmed.replace(/\\/g, "/"));
-  }
-  if (trimmed.startsWith("~")) return "";
-  if (trimmed.startsWith("/")) return "file://" + encodeURI(trimmed);
-  return "https://" + trimmed;
-}
-
-function loadPrefs() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(PREFS_KEY));
-    return { newTab: !!parsed?.newTab };
-  } catch {
-    return { newTab: false };
-  }
-}
-
-function savePrefs(prefs) {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    // ignore storage quota errors
-  }
-}
-
-function getDateEyebrow() {
-  const now = new Date();
-  const h = now.getHours();
-  const hello = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  const dayStr = now.toLocaleDateString(undefined, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-  return `${hello} · ${dayStr}`;
-}
+ 
 
 export default function App() {
   const [tabs, setTabs] = useState([]);
@@ -239,7 +181,7 @@ export default function App() {
 
     setError("");
     fetch(`${API_BASE}/tracker-items/${encodeURIComponent(target.id)}`, {
-      method: "POST",
+      method: "DELETE",
     })
       .then((res) => {
         if (!res.ok) throw new Error(`Delete tracker HTTP ${res.status}`);
@@ -294,7 +236,9 @@ export default function App() {
     if (!window.confirm(`Delete the category "${target.name}"?`)) return;
 
     setError("");
-    fetch(`${API_BASE}/categories/${encodeURIComponent(target.id)}`)
+    fetch(`${API_BASE}/categories/${encodeURIComponent(target.id)}`,{
+      method: "DELETE",
+   })
       .then((res) => {
         if (!res.ok) throw new Error(`Delete category HTTP ${res.status}`);
         setTabs((prev) => prev.filter((x) => String(x.id) !== String(target.id)));

@@ -2,7 +2,6 @@ package com.trackers.tracker_backend.controller;
 
 import java.util.List;
 
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,7 +14,6 @@ import com.trackers.tracker_backend.entity.Category;
 import com.trackers.tracker_backend.service.CategoryService;
 
 @RestController
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:3000"}) 
 @RequestMapping("/api")
 public class CategoryController {
 	

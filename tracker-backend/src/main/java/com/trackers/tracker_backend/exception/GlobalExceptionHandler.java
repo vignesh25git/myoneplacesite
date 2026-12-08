@@ -3,6 +3,8 @@ package com.trackers.tracker_backend.exception;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -11,6 +13,8 @@ import org.springframework.http.ResponseEntity;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+	
+	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
 	private ResponseEntity<Map<String, Object>> buildErrorResponse(HttpStatus status, String message) {
 		Map<String, Object> body = new LinkedHashMap<>();
@@ -31,6 +35,7 @@ public class GlobalExceptionHandler {
 //        body.put("error", HttpStatus.BAD_REQUEST.getReasonPhrase());
 //        body.put("message", ex.getMessage());
 		// return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+		log.error("IllegalArgumentException: {}", ex.getMessage());
 
 		return buildErrorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
 
@@ -39,6 +44,7 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(ResourceNotFoundException.class)
 	public ResponseEntity<Map<String, Object>> handleResourceNotFoundException(ResourceNotFoundException ex)
 	{
+		log.error("ResourceNotFoundException: {}", ex.getMessage());
 		return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
 	}
 
