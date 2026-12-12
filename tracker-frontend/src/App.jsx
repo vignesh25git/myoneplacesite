@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import { EMOJIS, TAB_EMOJIS, COLORS } from "./constants";
-import { uid, loadPrefs, savePrefs, getDateEyebrow } from "./utils";
+import { uid, loadPrefs, savePrefs } from "./utils";
 import * as api from "./api";
 import CategoryModal from "./components/CategoryModal";
 import TrackerModal from "./components/TrackerModal";
 import TrackerCard from "./components/TrackerCard";
+import Sidebar from "./components/Sidebar";
 
  
 
@@ -333,149 +334,29 @@ export default function App() {
 
   return (
     <div className="app">
-      <aside className="side">
-        <div className="brand">
-          <div className="eyebrow">{getDateEyebrow()}</div>
-          <h1>
-            My <em>Trackers</em>
-          </h1>
-        </div>
-
-        <div className="search">
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-          <input
-            ref={searchRef}
-            type="search"
-            placeholder="Search all…  ( / )"
-            autoComplete="off"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-
-        <div className="nav-label">Categories</div>
-        <nav className="nav" role="tablist">
-          <div
-            role="tab"
-            tabIndex={0}
-            className={`tab ${active === "all" ? "active" : ""}`}
-            onClick={() => setActive("all")}
-            onKeyDown={(e) => {
-              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                setActive("all");
-              }
-            }}
-          >
-            <span className="ti">✨</span>
-            <span className="tn">All trackers</span>
-            <span className="count">{items.length}</span>
-          </div>
-
-          {tabs.map((t) => {
-            const count = items.filter((i) => String(i.tabId) === String(t.id)).length;
-            const isActive = String(active) === String(t.id);
-            const isOver = String(overTabId) === String(t.id);
-
-            return (
-              <div
-                key={t.id}
-                role="tab"
-                tabIndex={0}
-                className={`tab ${isActive ? "active" : ""} ${isOver ? "over" : ""}`}
-                onClick={() => setActive(String(t.id))}
-                onKeyDown={(e) => {
-                  if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-                    e.preventDefault();
-                    setActive(String(t.id));
-                  }
-                }}
-                onDragOver={(e) => {
-                  if (dragId) {
-                    e.preventDefault();
-                    setOverTabId(t.id);
-                  }
-                }}
-                onDragLeave={() => {
-                  if (String(overTabId) === String(t.id)) setOverTabId(null);
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  handleDropOnCategory(t.id, t.name);
-                }}
-              >
-                <span className="ti">{t.icon || "📁"}</span>
-                <span className="tn">{t.name}</span>
-                <span className="count">{count}</span>
-                <button
-                  type="button"
-                  className="ted"
-                  title="Edit category"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    openTabModal(t.id);
-                  }}
-                >
-                  ✎
-                </button>
-              </div>
-            );
-          })}
-
-          <button
-            type="button"
-            className="tab tab-new"
-            onClick={() => openTabModal()}
-          >
-            + New category
-          </button>
-        </nav>
-
-        <details className="side-foot">
-          <summary>⚙︎ Settings &amp; backup</summary>
-          <div className="foot-body">
-            <label>
-              <input
-                type="checkbox"
-                checked={prefs.newTab}
-                onChange={(e) => setPrefs((p) => ({ ...p, newTab: e.target.checked }))}
-              />
-              Open trackers in new tab
-            </label>
-            <button type="button" className="link" onClick={handleExport}>
-              Export backup
-            </button>
-            <button
-              type="button"
-              className="link"
-              onClick={() => importInputRef.current?.click()}
-            >
-              Import backup
-            </button>
-            <input
-              ref={importInputRef}
-              type="file"
-              accept="application/json"
-              hidden
-              onChange={handleImportFile}
-            />
-            <div className="tip">
-              <kbd>/</kbd> search · <kbd>N</kbd> add · drag a card onto a category to move it
-            </div>
-          </div>
-        </details>
-      </aside>
+      <Sidebar
+        query={query}
+        onQueryChange={setQuery}
+        searchRef={searchRef}
+        tabs={tabs}
+        items={items}
+        active={active}
+        onSelect={setActive}
+        isDragging={!!dragId}
+        overTabId={overTabId}
+        onDragOverTab={setOverTabId}
+        onDragLeaveTab={(id) => {
+          if (String(overTabId) === String(id)) setOverTabId(null);
+        }}
+        onDropOnTab={handleDropOnCategory}
+        onEditTab={openTabModal}
+        onNewTab={() => openTabModal()}
+        openInNewTab={prefs.newTab}
+        onOpenInNewTabChange={(checked) => setPrefs((p) => ({ ...p, newTab: checked }))}
+        onExport={handleExport}
+        importInputRef={importInputRef}
+        onImportFile={handleImportFile}
+      />
 
       <main className="main">
         <div className="top">
