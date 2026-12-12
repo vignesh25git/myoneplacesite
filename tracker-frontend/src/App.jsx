@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import { EMOJIS, TAB_EMOJIS, COLORS } from "./constants";
-import { uid, toURL, loadPrefs, savePrefs, getDateEyebrow } from "./utils";
+import { uid, loadPrefs, savePrefs, getDateEyebrow } from "./utils";
 import * as api from "./api";
 import CategoryModal from "./components/CategoryModal";
 import TrackerModal from "./components/TrackerModal";
+import TrackerCard from "./components/TrackerCard";
 
  
 
@@ -512,84 +513,32 @@ export default function App() {
 
         <div className="scroll">
           <div className="grid">
-            {visibleItems.map((it, idx) => {
-              const url = toURL(it.path);
-              const cardProps = {
-                className: `card ${String(dragId) === String(it.id) ? "dragging" : ""} ${
-                  String(overCardId) === String(it.id) ? "over" : ""
-                }`,
-                style: {
-                  "--c": it.color || COLORS[idx % COLORS.length],
-                  animationDelay: `${idx * 40}ms`,
-                  ...(url ? {} : { cursor: "pointer" }),
-                },
-                draggable: !qLower,
-                onDragStart: (e) => {
-                  setDragId(it.id);
-                  e.dataTransfer.effectAllowed = "move";
-                  e.dataTransfer.setData("text/plain", String(it.id));
-                },
-                onDragEnd: () => {
+            {visibleItems.map((it, idx) => (
+              <TrackerCard
+                key={it.id}
+                item={it}
+                index={idx}
+                isDragging={String(dragId) === String(it.id)}
+                isOver={String(overCardId) === String(it.id)}
+                acceptsDrop={!!dragId && String(dragId) !== String(it.id)}
+                draggable={!qLower}
+                openInNewTab={prefs.newTab}
+                showCategory={showAll}
+                categoryName={tabNameFor(it.tabId)}
+                onDragStart={() => setDragId(it.id)}
+                onDragEnd={() => {
                   setDragId(null);
                   setOverCardId(null);
                   setOverTabId(null);
-                },
-                onDragOver: (e) => {
-                  if (dragId && String(dragId) !== String(it.id)) {
-                    e.preventDefault();
-                    setOverCardId(it.id);
-                  }
-                },
-                onDragLeave: () => {
+                }}
+                onDragOverCard={() => setOverCardId(it.id)}
+                onDragLeave={() => {
                   if (String(overCardId) === String(it.id)) setOverCardId(null);
-                },
-                onDrop: (e) => {
-                  e.preventDefault();
-                  handleDropOnCard(it);
-                },
-                ...(url
-                  ? {
-                      href: url,
-                      ...(prefs.newTab
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {}),
-                    }
-                  : { onClick: () => openModal(it.id) }),
-              };
-
-              const CardTag = url ? "a" : "div";
-
-              return (
-                <CardTag key={it.id} {...cardProps}>
-                  <div className="menu">
-                    <button
-                      type="button"
-                      className="mini"
-                      title="Edit"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        openModal(it.id);
-                      }}
-                    >
-                      ✎
-                    </button>
-                  </div>
-                  <div className="icon">{it.icon || "⭐"}</div>
-                  <div className="name">{it.name}</div>
-                  <div className="meta">
-                    {url ? (
-                      <span className="open">Open →</span>
-                    ) : (
-                      <span className="badge">Link needed — click to set</span>
-                    )}
-                    {showAll && (
-                      <span className="cat">{tabNameFor(it.tabId)}</span>
-                    )}
-                  </div>
-                </CardTag>
-              );
-            })}
+                }}
+                onDrop={() => handleDropOnCard(it)}
+                onEdit={() => openModal(it.id)}
+              />
+            ))}
 
             {!qLower && (
               <div
