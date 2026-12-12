@@ -47,16 +47,7 @@ export default function App() {
 
   function fetchAll() {
     setError("");
-    Promise.all([
-      fetch(`${API_BASE}/categories`).then((r) => {
-        if (!r.ok) throw new Error(`Categories HTTP ${r.status}`);
-        return r.json();
-      }),
-      fetch(`${API_BASE}/tracker-items`).then((r) => {
-        if (!r.ok) throw new Error(`Tracker items HTTP ${r.status}`);
-        return r.json();
-      }),
-    ])
+    Promise.all([api.getCategories(), api.getTrackerItems()])
       .then(([cats, trItems]) => {
         setTabs(Array.isArray(cats) ? cats : []);
         setItems(Array.isArray(trItems) ? trItems : []);
@@ -152,15 +143,7 @@ export default function App() {
     };
 
     setError("");
-    fetch(`${API_BASE}/tracker-items/save`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Save tracker HTTP ${res.status}`);
-        return res.json();
-      })
+    api.saveTrackerItem(payload)
       .then((saved) => {
         setItems((prev) =>
           existing
@@ -180,11 +163,8 @@ export default function App() {
     if (!window.confirm(`Remove "${target.name}" from this page?`)) return;
 
     setError("");
-    fetch(`${API_BASE}/tracker-items/${encodeURIComponent(target.id)}`, {
-      method: "DELETE",
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Delete tracker HTTP ${res.status}`);
+    api.deleteTrackerItem(target.id)
+      .then(() => {
         setItems((prev) => prev.filter((x) => String(x.id) !== String(target.id)));
         closeModal();
         showToast("Deleted");
@@ -205,15 +185,7 @@ export default function App() {
     };
 
     setError("");
-    fetch(`${API_BASE}/categories/save`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Save category HTTP ${res.status}`);
-        return res.json();
-      })
+    api.saveCategory(payload)
       .then((saved) => {
         setTabs((prev) =>
           existing
@@ -236,11 +208,8 @@ export default function App() {
     if (!window.confirm(`Delete the category "${target.name}"?`)) return;
 
     setError("");
-    fetch(`${API_BASE}/categories/${encodeURIComponent(target.id)}`,{
-      method: "DELETE",
-   })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Delete category HTTP ${res.status}`);
+    api.deleteCategory(target.id)
+      .then(() => {
         setTabs((prev) => prev.filter((x) => String(x.id) !== String(target.id)));
         if (String(active) === String(target.id)) {
           setActive("all");
@@ -259,15 +228,7 @@ export default function App() {
     if (!dragged || String(dragged.tabId) === String(targetTabId)) return;
 
     const updated = { ...dragged, tabId: targetTabId };
-    fetch(`${API_BASE}/tracker-items/save`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updated),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(`Move tracker HTTP ${res.status}`);
-        return res.json();
-      })
+    api.saveTrackerItem(updated)
       .then((saved) => {
         setItems((prev) =>
           prev.map((x) => (String(x.id) === String(saved.id) ? saved : x))
@@ -296,11 +257,7 @@ export default function App() {
     setItems(next);
 
     if (!sameCategory) {
-      fetch(`${API_BASE}/tracker-items/save`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(nextItem),
-      }).catch((err) => setError(err.message));
+      api.saveTrackerItem(nextItem).catch((err) => setError(err.message));
     }
   }
 
@@ -329,28 +286,20 @@ export default function App() {
         const incomingItems = Array.isArray(parsed?.items) ? parsed.items : [];
 
         for (const t of incomingTabs) {
-          await fetch(`${API_BASE}/categories/save`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              id: t.id || `t_${uid()}`,
-              name: t.name || "Untitled",
-              icon: t.icon || "📁",
-            }),
+          await api.saveCategory({
+            id: t.id || `t_${uid()}`,
+            name: t.name || "Untitled",
+            icon: t.icon || "📁",
           });
         }
         for (const it of incomingItems) {
-          await fetch(`${API_BASE}/tracker-items/save`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              id: it.id || `tr_${uid()}`,
-              name: it.name || "Untitled",
-              path: it.path || "",
-              tabId: it.tabId || incomingTabs[0]?.id || tabs[0]?.id || "",
-              icon: it.icon || "⭐",
-              color: it.color || COLORS[0],
-            }),
+          await api.saveTrackerItem({
+            id: it.id || `tr_${uid()}`,
+            name: it.name || "Untitled",
+            path: it.path || "",
+            tabId: it.tabId || incomingTabs[0]?.id || tabs[0]?.id || "",
+            icon: it.icon || "⭐",
+            color: it.color || COLORS[0],
           });
         }
         fetchAll();
