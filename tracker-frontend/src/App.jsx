@@ -4,6 +4,7 @@ import { EMOJIS, TAB_EMOJIS, COLORS } from "./constants";
 import { uid, toURL, loadPrefs, savePrefs, getDateEyebrow } from "./utils";
 import * as api from "./api";
 import CategoryModal from "./components/CategoryModal";
+import TrackerModal from "./components/TrackerModal";
 
  
 
@@ -616,101 +617,24 @@ export default function App() {
       </main>
 
       {/* tracker modal */}
-      <div
-        className={`backdrop ${modalOpen ? "open" : ""}`}
-        onMouseDown={(e) => {
-          if (e.target === e.currentTarget) closeModal();
-        }}
-      >
-        <form className="modal" autoComplete="off" onSubmit={handleSaveTracker}>
-          <h2>{editingId ? "Edit tracker" : "Add tracker"}</h2>
-
-          <label htmlFor="fName">Name</label>
-          <input
-            id="fName"
-            className="field"
-            required
-            placeholder="e.g. Fitness Tracker"
-            value={fName}
-            onChange={(e) => setFName(e.target.value)}
-          />
-
-          <label htmlFor="fTab">Category</label>
-          <select
-            id="fTab"
-            className="field"
-            value={fTab}
-            onChange={(e) => setFTab(e.target.value)}
-          >
-            {tabs.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.icon} {t.name}
-              </option>
-            ))}
-          </select>
-
-          <label htmlFor="fPath">File location or link</label>
-          <input
-            id="fPath"
-            className="field"
-            placeholder="/Users/you/Documents/tax-tracker.html"
-            value={fPath}
-            onChange={(e) => setFPath(e.target.value)}
-          />
-          <div className="hint">
-            Easiest way: open that tracker in your browser, copy the address from
-            the address bar, and paste it here. A plain file path works too (Mac:{" "}
-            <code>/Users/…</code>, Windows: <code>C:\…</code>).
-          </div>
-
-          <label>Icon</label>
-          <div className="emojis">
-            {EMOJIS.map((em) => (
-              <button
-                key={em}
-                type="button"
-                className={`em ${pickIcon === em ? "sel" : ""}`}
-                onClick={() => setPickIcon(em)}
-              >
-                {em}
-              </button>
-            ))}
-          </div>
-
-          <label>Colour</label>
-          <div className="swatches">
-            {COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={`sw ${pickColor === c ? "sel" : ""}`}
-                style={{ "--c": c }}
-                aria-label={c}
-                onClick={() => setPickColor(c)}
-              />
-            ))}
-          </div>
-
-          <div className="actions">
-            {editingId && (
-              <button
-                type="button"
-                className="btn danger"
-                style={{ marginRight: "auto" }}
-                onClick={handleDeleteTracker}
-              >
-                Delete
-              </button>
-            )}
-            <button type="button" className="btn" onClick={closeModal}>
-              Cancel
-            </button>
-            <button type="submit" className="btn primary">
-              Save
-            </button>
-          </div>
-        </form>
-      </div>
+      <TrackerModal
+        open={modalOpen}
+        isEditing={!!editingId}
+        tabs={tabs}
+        name={fName}
+        onNameChange={setFName}
+        tabId={fTab}
+        onTabChange={setFTab}
+        path={fPath}
+        onPathChange={setFPath}
+        icon={pickIcon}
+        onIconChange={setPickIcon}
+        color={pickColor}
+        onColorChange={setPickColor}
+        onSubmit={handleSaveTracker}
+        onDelete={handleDeleteTracker}
+        onClose={closeModal}
+      />
 
       {/* category modal */}
       <CategoryModal
