@@ -3,6 +3,7 @@ import "./App.css";
 import { EMOJIS, TAB_EMOJIS, COLORS } from "./constants";
 import { uid, toURL, loadPrefs, savePrefs, getDateEyebrow } from "./utils";
 import * as api from "./api";
+import CategoryModal from "./components/CategoryModal";
 
  
 
@@ -712,64 +713,17 @@ export default function App() {
       </div>
 
       {/* category modal */}
-      <div
-        className={`backdrop ${tabModalOpen ? "open" : ""}`}
-        onMouseDown={(e) => {
-          if (e.target === e.currentTarget) closeTabModal();
-        }}
-      >
-        <form
-          className="modal"
-          style={{ maxWidth: "420px" }}
-          autoComplete="off"
-          onSubmit={handleSaveCategory}
-        >
-          <h2>{editingTab ? "Edit category" : "New category"}</h2>
-
-          <label htmlFor="tName">Name</label>
-          <input
-            id="tName"
-            className="field"
-            required
-            placeholder="e.g. Health, Finance, Travel"
-            value={tName}
-            onChange={(e) => setTName(e.target.value)}
-          />
-
-          <label>Icon</label>
-          <div className="emojis">
-            {TAB_EMOJIS.map((em) => (
-              <button
-                key={em}
-                type="button"
-                className={`em ${pickTabIcon === em ? "sel" : ""}`}
-                onClick={() => setPickTabIcon(em)}
-              >
-                {em}
-              </button>
-            ))}
-          </div>
-
-          <div className="actions">
-            {editingTab && (
-              <button
-                type="button"
-                className="btn danger"
-                style={{ marginRight: "auto" }}
-                onClick={handleDeleteCategory}
-              >
-                Delete
-              </button>
-            )}
-            <button type="button" className="btn" onClick={closeTabModal}>
-              Cancel
-            </button>
-            <button type="submit" className="btn primary">
-              Save
-            </button>
-          </div>
-        </form>
-      </div>
+      <CategoryModal
+        open={tabModalOpen}
+        isEditing={!!editingTab}
+        name={tName}
+        onNameChange={setTName}
+        icon={pickTabIcon}
+        onIconChange={setPickTabIcon}
+        onSubmit={handleSaveCategory}
+        onDelete={handleDeleteCategory}
+        onClose={closeTabModal}
+      />
 
       <div className={`toast ${toastMsg ? "show" : ""}`}>{toastMsg}</div>
     </div>
