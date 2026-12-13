@@ -10,6 +10,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.http.ResponseEntity;
+import java.util.stream.Collectors;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -46,6 +49,21 @@ public class GlobalExceptionHandler {
 	{
 		log.error("ResourceNotFoundException: {}", ex.getMessage());
 		return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+	}
+	
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
+	    String message = ex.getBindingResult().getFieldErrors().stream()
+	            .map(fe -> fe.getField() + ": " + fe.getDefaultMessage())
+	            .collect(Collectors.joining("; "));
+	    log.warn("Validation failed: {}", message);
+	    return buildErrorResponse(HttpStatus.BAD_REQUEST, message);
+	}
+
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<Map<String, Object>> handleUnreadableBody(HttpMessageNotReadableException ex) {
+	    log.warn("Unreadable request body: {}", ex.getMessage());
+	    return buildErrorResponse(HttpStatus.BAD_REQUEST, "Request body is missing or not valid JSON");
 	}
 
 }

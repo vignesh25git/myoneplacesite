@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 import com.trackers.tracker_backend.entity.Category;
 import com.trackers.tracker_backend.service.CategoryService;
@@ -40,12 +41,12 @@ public class CategoryController {
 	}
 	
 	@PostMapping("/categories/save")
-	public Category createCategory(@RequestBody Category category) {
+	public Category createCategory(@Valid @RequestBody Category category) {
 		return categoryService.saveCategory(category);
 	}
 	
 	@PostMapping("/categories/{id}/update")
-	public Category updateCategory(@PathVariable String id, @RequestBody Category updatedCategory) {
+	public Category updateCategory(@PathVariable String id, @Valid @RequestBody Category updatedCategory) {
 		return categoryService.updateCategory(id, updatedCategory);
 		
 	}

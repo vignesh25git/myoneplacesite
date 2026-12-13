@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.trackers.tracker_backend.entity.TrackerItem;
 import com.trackers.tracker_backend.service.TrackerItemService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api")
 public class TrackerItemController {
@@ -34,12 +36,12 @@ public class TrackerItemController {
 	}
 	
 	@PostMapping("/tracker-items/save")
-	public TrackerItem createTrackerItem(@RequestBody TrackerItem trackerItem) {
+	public TrackerItem createTrackerItem(@Valid @RequestBody TrackerItem trackerItem) {
 		return trackerItemService.createTrackerItem(trackerItem);
 	}
 	
 	@PostMapping("/tracker-items/{id}")
-	public TrackerItem updateTrackerItem(@PathVariable String id,@RequestBody TrackerItem trackerItem) {
+	public TrackerItem updateTrackerItem(@PathVariable String id,@Valid @RequestBody TrackerItem trackerItem) {
 		return trackerItemService.updateTrackerItem(id,trackerItem);}
 
 	@DeleteMapping("/tracker-items/{id}")

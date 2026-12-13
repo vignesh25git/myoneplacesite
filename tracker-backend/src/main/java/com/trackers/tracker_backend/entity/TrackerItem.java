@@ -4,21 +4,29 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name="tracker_items")
 public class TrackerItem {
 
 	@Id
+	@NotBlank(message = "Id is required")
 	private String id;
 
 	@Column(nullable = false)
+	@NotBlank(message = "Name is required")
+	@Size(max = 100, message = "Name must be at most 100 characters")
 	private String name;
 
+	@Size(max = 255, message = "Path must be at most 255 characters")
 	private String path;
 
+	@Size(max = 32, message = "Icon is too long")
 	private String icon;
 
+	@Size(max = 20, message = "Color is too long")
 	private String color;
 
 	//constuctor
