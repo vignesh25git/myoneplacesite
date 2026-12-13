@@ -1,8 +1,13 @@
 package com.trackers.tracker_backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -45,8 +50,18 @@ public class TrackerItem {
 		this.tabId = tabId;
 	}
 
-	@Column(name = "tab_id")
+	// Read-only copy of the foreign key column. It keeps "tabId" in the JSON that
+	// the frontend sends and receives. The database column is written through "category" below.
+	@Column(name = "tab_id", insertable = false, updatable = false)
+	@NotBlank(message = "Category (tabId) is required")
 	private String tabId;
+
+	// The real relationship: many trackers belong to one category.
+	// It uses the same tab_id column, which MySQL now enforces as a foreign key.
+	@JsonIgnore
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "tab_id", nullable = false)
+	private Category category;
 
 	public String getId() {
 		return id;
@@ -94,6 +109,14 @@ public class TrackerItem {
 
 	public void setTabId(String tabId) {
 		this.tabId = tabId;
+	}
+
+	public Category getCategory() {
+		return category;
+	}
+
+	public void setCategory(Category category) {
+		this.category = category;
 	}
 
 }

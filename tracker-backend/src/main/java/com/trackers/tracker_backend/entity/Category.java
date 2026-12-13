@@ -28,7 +28,7 @@ public class Category {
 	
 	@Column(nullable = false)
 	@NotBlank(message = "Name is required")
-	@Size(max = 15, message = "Name must be at most 100 characters")
+	@Size(max = 30, message = "Name must be at most 100 characters")
 	private String name;
 	
 	@Size(max = 32, message = "Icon is too long")
