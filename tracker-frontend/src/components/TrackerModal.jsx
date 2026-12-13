@@ -35,6 +35,7 @@ export default function TrackerModal({
           id="fName"
           className="field"
           required
+          maxLength={60}
           placeholder="e.g. Fitness Tracker"
           value={name}
           onChange={(e) => onNameChange(e.target.value)}

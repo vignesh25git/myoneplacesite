@@ -33,6 +33,7 @@ export default function CategoryModal({
           id="tName"
           className="field"
           required
+          maxLength={30}
           placeholder="e.g. Health, Finance, Travel"
           value={name}
           onChange={(e) => onNameChange(e.target.value)}
